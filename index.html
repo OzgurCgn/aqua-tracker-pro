@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaTracker Pro</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --water: #3498db;
+            --skin: #ffdbac;
+            --shirt: #2c3e50;
+            --hair: #4a2f1b;
+            --success: #27ae60;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f8fafc;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden; /* Kaydırmayı engelle, her şey ekrana sığsın */
+            transition: background 0.5s ease;
+        }
+
+        body.goal-reached { background: #f0fff4; }
+
+        /* 1. ÜST PANEL: Sabit ve Kompakt */
+        .header {
+            flex-shrink: 0;
+            background: white;
+            padding: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+
+        .goal-reached .header { border-bottom: 4px solid var(--success); }
+
+        #status-text {
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 2px;
+            display: block;
+            font-size: 13px;
+        }
+        .goal-reached #status-text { color: var(--success); }
+
+        .progress-bar {
+            width: 240px;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            margin: 5px auto;
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+        }
+        #fill { height: 100%; width: 0%; background: var(--water); transition: 0.3s ease; }
+        .goal-reached #fill { background: var(--success); }
+
+        /* 2. MODEL ALANI: Karakter aşağıda ve ferah */
+        #scene {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 140px; /* Kafanın panelle temasını bitiren mesafe */
+            position: relative;
+        }
+
+        .human { position: relative; width: 140px; height: 180px; }
+        .head { width: 60px; height: 75px; background: var(--skin); border-radius: 30px; position: absolute; top: -70px; left: 40px; z-index: 10; }
+        .hair { width: 70px; height: 25px; background: var(--hair); border-radius: 40px 40px 0 0; position: absolute; top: -5px; left: -5px; }
+        .eyes { display: flex; justify-content: space-between; width: 30px; margin: 40px auto 0; }
+        .eye { width: 6px; height: 6px; background: #333; border-radius: 50%; }
+
+        /* AĞIZ: Düz Çizgi -> Gülücük */
+        .mouth { width: 16px; height: 2px; background: #555; margin: 12px auto 0; border-radius: 2px; transition: 0.3s ease; }
+        .happy .mouth { height: 10px; background: transparent; border-bottom: 2px solid #555; border-radius: 0 0 10px 10px; transform: translateY(2px); }
+
+        .body { width: 140px; height: 180px; background: var(--shirt); border-radius: 40px 40px 10px 10px; }
+        .arm { width: 22px; height: 95px; background: var(--skin); position: absolute; top: 20px; right: -12px; border-radius: 12px; transform-origin: top center; transition: transform 0.6s ease; z-index: 15; }
+        .hand { width: 28px; height: 28px; background: var(--skin); border-radius: 50%; position: absolute; bottom: -12px; }
+        #item { position: absolute; bottom: 8px; left: -5px; display: none; }
+
+        .glass { width: 30px; height: 40px; background: rgba(255,255,255,0.7); border: 2px solid #fff; border-radius: 0 0 8px 8px; }
+        .bottle { background: var(--water); border-radius: 4px; position: relative; }
+        .bottle::after { content:''; position: absolute; top: -8px; left: 25%; width: 50%; height: 8px; background: #2980b9; border-radius: 2px; }
+
+        .drinking .arm { transform: rotate(-130deg); }
+        .drinking #item { display: block; }
+
+        /* 3. ALT PANEL: Sıkıştırılmış ve Sabit UI */
+        .footer {
+            flex-shrink: 0;
+            background: white;
+            padding: 10px 20px 20px 20px;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.05);
+            border-radius: 25px 25px 0 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .btn {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 8px;
+            border-radius: 15px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            min-height: 80px;
+        }
+        .btn:hover { border-color: var(--water); background: #f0f9ff; }
+        .btn span { margin-top: 5px; font-size: 11px; font-weight: bold; color: #4a5568; }
+
+        .btn-reset { color: #e53e3e; border-color: #feb2b2; background: #fff5f5; }
+        .btn-reset:hover { background: #fee2e2; border-color: #e53e3e; }
+
+        /* Manuel Giriş: Alt panelin içine sabitlendi */
+        .manual-section {
+            grid-column: span 3;
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+        .manual-section input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+        }
+        .manual-section button {
+            background: var(--water);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .s { width: 14px; height: 22px; }
+        .m { width: 18px; height: 32px; }
+        .l { width: 24px; height: 44px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <span id="status-text">Su Takipçisi</span>
+        <div id="counter" style="font-size: 24px; font-weight: 900; color: var(--water); margin: 3px 0;">0.00 / 2.5 L</div>
+        <div class="progress-bar"><div id="fill"></div></div>
+        <small id="remains-text" style="font-weight: 600; color:#94a3b8; font-size: 11px;">Kalan: 2.5 L</small>
+    </div>
+
+    <div id="scene">
+        <div class="human" id="character">
+            <div class="head" id="head-element">
+                <div class="hair"></div>
+                <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+                <div class="mouth"></div>
+            </div>
+            <div class="body">
+                <div class="arm"><div class="hand"><div id="item"></div></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="grid">
+            <button class="btn" onclick="addWater(0.2, 'glass s')">
+                <div class="glass s"></div><span>Bardak (0.20 L)</span>
+            </button>
+            <button class="btn" onclick="addWater(0.25, 'bottle s')">
+                <div class="bottle s"></div><span>0.25 L</span>
+            </button>
+            <button class="btn" onclick="addWater(0.5, 'bottle m')">
+                <div class="bottle m"></div><span>0.5 L</span>
+            </button>
+            <button class="btn" onclick="addWater(1.0, 'bottle l')">
+                <div class="bottle l"></div><span>1 L</span>
+            </button>
+            <button class="btn" onclick="addWater(1.5, 'bottle l')">
+                <div class="bottle l" style="width:26px"></div><span>1.5 L</span>
+            </button>
+            <button class="btn btn-reset" onclick="resetApp()">
+                <div style="font-size: 20px;">🔄</div><span>Sıfırla</span>
+            </button>
+            
+            <div class="manual-section">
+                <input type="number" id="manual-input" step="0.1" placeholder="Litre girin">
+                <button onclick="addManualWater()">Ekle</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Günlük Sıfırlama Mantığı
+        const today = new Date().toLocaleDateString();
+        if (localStorage.getItem('lastTrackedDate') !== today) {
+            localStorage.setItem('waterTotal', 0);
+            localStorage.setItem('lastTrackedDate', today);
+        }
+
+        let total = parseFloat(localStorage.getItem('waterTotal')) || 0;
+        const goal = 2.5;
+
+        updateUI();
+
+        function addWater(amount, itemClass) {
+            total += amount;
+            localStorage.setItem('waterTotal', total);
+            updateUI(); 
+
+            const char = document.getElementById('character');
+            const head = document.getElementById('head-element');
+            const item = document.getElementById('item');
+            
+            item.className = itemClass;
+            char.classList.add('drinking');
+
+            setTimeout(() => {
+                char.classList.remove('drinking');
+                if (total < goal) {
+                    head.classList.add('happy');
+                    setTimeout(() => head.classList.remove('happy'), 1500);
+                }
+            }, 1200); 
+        }
+
+        function addManualWater() {
+            const input = document.getElementById('manual-input');
+            const val = parseFloat(input.value);
+            if (!isNaN(val) && val > 0) {
+                addWater(val, 'bottle l');
+                input.value = '';
+            }
+        }
+
+        function updateUI() {
+            const percent = Math.min((total / goal) * 100, 100);
+            document.getElementById('fill').style.width = percent + '%';
+            document.getElementById('counter').innerText = `${total.toFixed(2)} / ${goal} L`;
+            
+            const remains = Math.max(goal - total, 0);
+            const remainsText = document.getElementById('remains-text');
+            const statusText = document.getElementById('status-text');
+            const head = document.getElementById('head-element');
+            
+            if (total >= goal) {
+                document.body.classList.add('goal-reached');
+                statusText.innerText = "🎉 HEDEFE ULAŞILDI!";
+                remainsText.innerText = "Hedef Tamamlandı!";
+                head.classList.add('happy'); // Hedefe ulaşınca daimi gülücük
+            } else {
+                document.body.classList.remove('goal-reached');
+                statusText.innerText = "Su Takipçisi";
+                remainsText.innerText = `Kalan: ${remains.toFixed(2)} L`;
+                head.classList.remove('happy');
+            }
+        }
+
+        function resetApp() {
+            if(confirm("Tüm verileri sıfırlamak istiyor musun?")) {
+                total = 0;
+                localStorage.setItem('waterTotal', 0);
+                updateUI();
+            }
+        }
+    </script>
+</body>
+</html>
