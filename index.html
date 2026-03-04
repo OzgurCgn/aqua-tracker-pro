@@ -22,13 +22,13 @@
             display: flex;
             flex-direction: column;
             height: 100vh;
-            overflow: hidden; /* Kaydırmayı engelle, her şey ekrana sığsın */
+            overflow: hidden; 
             transition: background 0.5s ease;
         }
 
         body.goal-reached { background: #f0fff4; }
 
-        /* 1. ÜST PANEL: Sabit ve Kompakt */
+    
         .header {
             flex-shrink: 0;
             background: white;
@@ -61,13 +61,13 @@
         #fill { height: 100%; width: 0%; background: var(--water); transition: 0.3s ease; }
         .goal-reached #fill { background: var(--success); }
 
-        /* 2. MODEL ALANI: Karakter aşağıda ve ferah */
+       
         #scene {
             flex: 1;
             display: flex;
             align-items: flex-start;
             justify-content: center;
-            padding-top: 140px; /* Kafanın panelle temasını bitiren mesafe */
+            padding-top: 140px; 
             position: relative;
         }
 
@@ -77,7 +77,6 @@
         .eyes { display: flex; justify-content: space-between; width: 30px; margin: 40px auto 0; }
         .eye { width: 6px; height: 6px; background: #333; border-radius: 50%; }
 
-        /* AĞIZ: Düz Çizgi -> Gülücük */
         .mouth { width: 16px; height: 2px; background: #555; margin: 12px auto 0; border-radius: 2px; transition: 0.3s ease; }
         .happy .mouth { height: 10px; background: transparent; border-bottom: 2px solid #555; border-radius: 0 0 10px 10px; transform: translateY(2px); }
 
@@ -93,7 +92,6 @@
         .drinking .arm { transform: rotate(-130deg); }
         .drinking #item { display: block; }
 
-        /* 3. ALT PANEL: Sıkıştırılmış ve Sabit UI */
         .footer {
             flex-shrink: 0;
             background: white;
@@ -212,7 +210,7 @@
     </div>
 
     <script>
-        // Günlük Sıfırlama Mantığı
+
         const today = new Date().toLocaleDateString();
         if (localStorage.getItem('lastTrackedDate') !== today) {
             localStorage.setItem('waterTotal', 0);
@@ -268,7 +266,7 @@
                 document.body.classList.add('goal-reached');
                 statusText.innerText = "🎉 HEDEFE ULAŞILDI!";
                 remainsText.innerText = "Hedef Tamamlandı!";
-                head.classList.add('happy'); // Hedefe ulaşınca daimi gülücük
+                head.classList.add('happy');
             } else {
                 document.body.classList.remove('goal-reached');
                 statusText.innerText = "Su Takipçisi";
